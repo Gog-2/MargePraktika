@@ -19,6 +19,11 @@ public static class S_SpendingCurrency
         return _walletManager.TrySpendCurrency(type, amount);
     }
 
+    public static int GetCurrencyValue(TypeCurrency type)
+    {
+        return _walletManager.GetCurrencyValue(type);
+    }
+
     public static void ApplyCurrencyView(CurrencyView currency)
     {
         _walletManager.ApplyCurrencyView(currency);
