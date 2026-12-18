@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Сurrency;
 
 namespace KTs.Practice.Scripts
 {
@@ -22,12 +23,13 @@ namespace KTs.Practice.Scripts
         public int Damage;
     }
 
-    public class Unit : MonoBehaviour, IPointerClickHandler
+    public class Unit : MonoBehaviour, IInteractable
     {
         [SerializeField] private Collider _collider;
         [SerializeField] private HitConfig _hitConfig;
         [SerializeField] private UnitConfig _unitConfig;
         [SerializeField] private Vector3 _hitboxPosition;
+        [SerializeField] private int _reward;
 
         private void Awake()
         {
@@ -46,7 +48,7 @@ namespace KTs.Practice.Scripts
         public void Attack()
         {
             HitService.Hit(_hitConfig,
-                transform.position + transform.forward * _hitboxPosition.z + transform.right * _hitboxPosition.x,
+                transform.position + transform.forward * _hitboxPosition.z + transform.right * _hitboxPosition.x + transform.up * _hitboxPosition.y,
                 transform.rotation,
                 onHit: c =>
                 {
@@ -60,13 +62,15 @@ namespace KTs.Practice.Scripts
 
         private void Die()
         {
+            S_SpendingCurrency.AddCurrency(TypeCurrency.Gold, _reward);
             gameObject.SetActive(false);
         }
 #if UNITY_EDITOR
-        public void OnPointerClick(PointerEventData eventData)
+        public void Interact()
         {
-            Attack();
-        }
+            Die();
+            Debug.Log("Used editor kill");
+        } 
 #endif
     }
 }

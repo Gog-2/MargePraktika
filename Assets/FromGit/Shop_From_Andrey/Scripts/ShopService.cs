@@ -1,9 +1,6 @@
-using System;
-using UnityEngine;
-
 namespace StrangeGame.Shop
 {
-    public sealed class ShopService : MonoBehaviour
+    public sealed class ShopService
     {
         private readonly ShopCatalog _catalog;
         private readonly IPurchaseGateway _purchaseGateway;

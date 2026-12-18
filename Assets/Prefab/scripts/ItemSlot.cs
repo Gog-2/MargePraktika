@@ -4,31 +4,82 @@ using UnityEngine.UI;
 
 public class ItemSlot : MonoBehaviour
 {
+    [Header("Input")]
+    [SerializeField] private GameInput _gameInput;
+
     [Header("Items_image")]
     [SerializeField] private Image[] items;
 
     [Header("Slot_objects")]
     [SerializeField] private GameObject[] slotObjects;
 
+    [Header("Inventory")]
+    [SerializeField] private InventoryBootstrap _inventoryBootstrap;
+
     [Header("Animation_stat")]
     [SerializeField] private float selectedScale = 1.5f;
     [SerializeField] private float normalScale = 1f;
     [SerializeField] private float lerpSpeed = 10f;
 
+    private IInventory _inventory;
     private int selectedIndex = -1;
 
     void Start()
     {
-        if (slotObjects != null)
+        for (int i = 0; i < slotObjects.Length; i++)
         {
-            for (int i = 0; i < slotObjects.Length; i++)
+            slotObjects[i].SetActive(false);
+        }
+
+        _inventory = _inventoryBootstrap.Inventory;
+        _inventory.OnChanged += RefreshSlots;
+        RefreshSlots();
+
+        _gameInput.Controls.Player.Slot1.performed += OnItem1Selected;
+        _gameInput.Controls.Player.Slot2.performed += OnItem2Selected;
+        _gameInput.Controls.Player.Slot3.performed += OnItem3Selected;
+        _gameInput.Controls.Player.Slot4.performed += OnItem4Selected;
+        _gameInput.Controls.Player.Slot5.performed += OnItem5Selected;
+    }
+
+    void OnDestroy()
+    {
+        _inventory.OnChanged -= RefreshSlots;
+
+        _gameInput.Controls.Player.Slot1.performed -= OnItem1Selected;
+        _gameInput.Controls.Player.Slot2.performed -= OnItem2Selected;
+        _gameInput.Controls.Player.Slot3.performed -= OnItem3Selected;
+        _gameInput.Controls.Player.Slot4.performed -= OnItem4Selected;
+        _gameInput.Controls.Player.Slot5.performed -= OnItem5Selected;
+    }
+
+    public void RefreshSlots()
+    {
+        for (int i = 0; i < items.Length; i++)
+        {
+            IInventorySlot slot = _inventory.Slots[i];
+
+            if (slot.IsEmpty)
             {
-                if (slotObjects[i] != null)
-                {
-                    slotObjects[i].SetActive(false);
-                }
+                items[i].enabled = false;
+                items[i].sprite = null;
+            }
+            else
+            {
+                items[i].enabled = true;
+                items[i].sprite = slot.Item.Icon;
             }
         }
+    }
+
+    public IInventorySlot GetSelectedSlot()
+    {
+        if (selectedIndex < 0)
+        {
+            return null;
+        }
+
+        return _inventory.Slots[selectedIndex];
     }
 
     public void OnItem1Selected(InputAction.CallbackContext context)
@@ -64,15 +115,9 @@ public class ItemSlot : MonoBehaviour
 
         selectedIndex = index;
 
-        if (slotObjects != null)
+        for (int i = 0; i < slotObjects.Length; i++)
         {
-            for (int i = 0; i < slotObjects.Length; i++)
-            {
-                if (slotObjects[i] != null)
-                {
-                    slotObjects[i].SetActive(i == index);
-                }
-            }
+            slotObjects[i].SetActive(i == index);
         }
     }
 
@@ -80,9 +125,16 @@ public class ItemSlot : MonoBehaviour
     {
         for (int i = 0; i < items.Length; i++)
         {
-            if (items[i] == null) continue;
+            float targetScale;
+            if (i == selectedIndex)
+            {
+                targetScale = selectedScale;
+            }
+            else
+            {
+                targetScale = normalScale;
+            }
 
-            float targetScale = (i == selectedIndex) ? selectedScale : normalScale;
             Vector3 currentScale = items[i].rectTransform.localScale;
 
             Vector3 newScale = new Vector3(

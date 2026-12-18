@@ -37,7 +37,6 @@ public class PlayerInteractor : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        if (_cameraTransform == null) return;
 
         Vector3 origin = _cameraTransform.position;
         Vector3 end = origin + _cameraTransform.forward * _interactDistance;

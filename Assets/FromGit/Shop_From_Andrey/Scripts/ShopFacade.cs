@@ -44,6 +44,7 @@ namespace StrangeGame.Shop
         {
             IsOpen = true;
             _window.Show();
+            WindRunnerMovement.instance.ChangeLockCamera(true);
 
             OpenStateChanged?.Invoke(true);
         }
@@ -52,6 +53,7 @@ namespace StrangeGame.Shop
         {
             IsOpen = false;
             _window.Hide();
+            WindRunnerMovement.instance.ChangeLockCamera(false);
 
             OpenStateChanged?.Invoke(false);
         }

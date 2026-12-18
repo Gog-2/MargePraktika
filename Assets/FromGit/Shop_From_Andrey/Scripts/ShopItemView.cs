@@ -21,6 +21,7 @@ namespace StrangeGame.Shop
             _item = item;
             _purchaseRequested = purchaseRequested;
 
+            _icon.sprite = item.Icon;
             _nameText.text = item.DisplayName;
             _descriptionText.text = item.Description;
             _priceText.text = $"{item.Price} {item.ResourceId}";

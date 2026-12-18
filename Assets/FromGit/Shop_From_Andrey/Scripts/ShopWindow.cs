@@ -52,19 +52,19 @@ namespace StrangeGame.Shop
             switch (result)
             {
                 case PurchaseResult.Success:
-                    _statusText.text = "Предмет куплен!";
+                    _statusText.text = "РџСЂРµРґРјРµС‚ РєСѓРїР»РµРЅ!";
                     break;
 
                 case PurchaseResult.NotEnoughResources:
-                    _statusText.text = "Недостаточно ресурсов.";
+                    _statusText.text = "РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ СЂРµСЃСѓСЂСЃРѕРІ.";
                     break;
 
                 case PurchaseResult.InventoryFull:
-                    _statusText.text = "В инвентаре нет места.";
+                    _statusText.text = "Р’ РёРЅРІРµРЅС‚Р°СЂРµ РЅРµС‚ РјРµСЃС‚Р°.";
                     break;
 
                 default:
-                    _statusText.text = "Товар недоступен.";
+                    _statusText.text = "РўРѕРІР°СЂ РЅРµРґРѕСЃС‚СѓРїРµРЅ.";
                     break;
             }
         }

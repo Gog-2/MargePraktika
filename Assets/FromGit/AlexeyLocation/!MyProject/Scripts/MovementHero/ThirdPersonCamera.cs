@@ -3,62 +3,93 @@ using UnityEngine.InputSystem;
 
 public class ThirdPersonCamera : MonoBehaviour
 {
-    [Header("Target")]
-    [SerializeField] private Transform target;
-    [SerializeField] private Vector3 targetOffset = new Vector3(0f, 1.5f, 0f);
+    [Header("References")]
+    [SerializeField] private GameInput _gameInput;
+    [SerializeField] private WindRunnerMovement _windRunnerMovement;
+    [SerializeField] private Transform _target;
+    [SerializeField] private Vector3 _targetOffset = new Vector3(0f, 1.5f, 0f);
 
-    [Header("Orbit Settings")]
-    [SerializeField] private float distance = 4.5f;
-    [SerializeField] private float sensitivity = 0.15f;
-    [SerializeField] private float minPitch = -30f;
-    [SerializeField] private float maxPitch = 70f;
-    [SerializeField] private float rotationSmoothTime = 0.05f;
+    [Header("Orbit")]
+    [SerializeField] private float _distance = 4.5f;
+    [SerializeField] private float _sensitivity = 0.15f;
+    [SerializeField] private float _minPitch = -30f;
+    [SerializeField] private float _maxPitch = 70f;
 
     [Header("Collision")]
-    [SerializeField] private LayerMask collisionMask;
-    [SerializeField] private float cameraRadius = 0.2f;
-    [SerializeField] private float minDistance = 0.8f;
+    [SerializeField] private LayerMask _collisionMask = ~0;
+    [SerializeField] private float _cameraRadius = 0.2f;
+    [SerializeField] private float _minDistance = 0.8f;
 
-    private PlayerControls controls;
-    private Vector2 lookInput;
-    private float yaw;
-    private float pitch = 15f;
-    private Vector3 currentRotation;
-    private Vector3 rotationVelocity;
+    private Transform _transform;
+    private InputAction _lookAction;
+    private float _yaw;
+    private float _pitch;
 
-    void Awake()
+    private void Awake()
     {
-        controls = new PlayerControls();
-        controls.Player.Look.performed += context => lookInput = context.ReadValue<Vector2>();
-        controls.Player.Look.canceled += context => lookInput = Vector2.zero;
+        _transform = transform;
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        Vector3 startAngles = _transform.eulerAngles;
+        _yaw = startAngles.y;
+        _pitch = startAngles.x;
+        _pitch = Mathf.Clamp(_pitch, _minPitch, _maxPitch);
     }
 
-    void OnEnable() => controls.Player.Enable();
-    void OnDisable() => controls.Player.Disable();
-
-    void LateUpdate()
+    private void Start()
     {
-        yaw += lookInput.x * sensitivity;
-        pitch -= lookInput.y * sensitivity;
-        pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+        _lookAction = _gameInput.Controls.Player.Look;
+        _windRunnerMovement.ChangeLockCamera(false);
+    }
 
-        Vector3 targetRotation = new Vector3(pitch, yaw, 0f);
-        currentRotation = Vector3.SmoothDamp(currentRotation, targetRotation, ref rotationVelocity, rotationSmoothTime);
-
-        Quaternion rotation = Quaternion.Euler(currentRotation);
-        Vector3 pivotPosition = target.position + targetOffset;
-        Vector3 direction = rotation * Vector3.back;
-
-        float actualDistance = distance;
-        if (Physics.SphereCast(pivotPosition, cameraRadius, direction, out RaycastHit hit, distance, collisionMask))
+    private void LateUpdate()
+    {
+        if (_windRunnerMovement.IsWait)
         {
-            actualDistance = Mathf.Clamp(hit.distance, minDistance, distance);
+            return;
         }
 
-        transform.position = pivotPosition + direction * actualDistance;
-        transform.rotation = rotation;
+        UpdateAngles();
+
+        Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+        Vector3 pivot = _target.position + _targetOffset;
+        Vector3 direction = rotation * Vector3.back;
+        float distance = GetCameraDistance(pivot, direction);
+
+        _transform.SetPositionAndRotation(pivot + direction * distance, rotation);
+    }
+
+    private void UpdateAngles()
+    {
+        Vector2 look = _lookAction.ReadValue<Vector2>();
+        if (look.sqrMagnitude <= 0f)
+        {
+            return;
+        }
+
+        _yaw += look.x * _sensitivity;
+        _pitch -= look.y * _sensitivity;
+        _pitch = Mathf.Clamp(_pitch, _minPitch, _maxPitch);
+    }
+
+    private float GetCameraDistance(Vector3 pivot, Vector3 direction)
+    {
+        RaycastHit hit;
+        if (Physics.SphereCast(pivot, 
+                _cameraRadius, 
+                direction, out hit, 
+                _distance, 
+                _collisionMask, 
+                QueryTriggerInteraction.Ignore))
+        {
+            return Mathf.Clamp(hit.distance, _minDistance, _distance);
+        }
+
+        return _distance;
+    }
+
+    private void OnValidate()
+    {
+        _minDistance = Mathf.Min(_minDistance, _distance);
+        _maxPitch = Mathf.Max(_minPitch, _maxPitch);
     }
 }

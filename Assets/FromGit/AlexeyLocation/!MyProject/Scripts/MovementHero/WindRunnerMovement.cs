@@ -1,9 +1,15 @@
+using Cysharp.Threading.Tasks;
+using KTs.Practice.Scripts;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class WindRunnerMovement : MonoBehaviour
 {
+    public static WindRunnerMovement instance;
+    
     [Header("References")]
+    [SerializeField] private GameInput _input;
+    [SerializeField] private Unit _unit;
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private Rigidbody rigidbodyComponent;
     [SerializeField] private Animator animator;
@@ -20,64 +26,97 @@ public class WindRunnerMovement : MonoBehaviour
     [SerializeField] private float maxJumpDistance = 0.65f;
     [SerializeField] private LayerMask groundMask;
 
+    [Header("Setting Fight")] 
+    [SerializeField] private float _coldownFight;
+
     [Header("UI")]
     [SerializeField] private GameObject inventoryMenu;
 
-    private PlayerControls controls;
+    public bool IsWait => _isStay;
+    
     private Vector2 moveInput;
     private bool isSprinting;
     private bool isGrounded;
     private bool jumpRequested;
+    private bool _isStay;
+    private bool _canFight = true;
 
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int JumpHash = Animator.StringToHash("Jump");
     private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
-
-    void Awake()
-    {
-        if (cameraTransform == null && Camera.main != null)
-            cameraTransform = Camera.main.transform;
-
-        controls = new PlayerControls();
-
-        controls.Player.Move.performed += context => moveInput = context.ReadValue<Vector2>();
-        controls.Player.Move.canceled += context => moveInput = Vector2.zero;
-
-        controls.Player.Sprint.performed += context => isSprinting = true;
-        controls.Player.Sprint.canceled += context => isSprinting = false;
-
-        controls.Player.Jump.performed += context => jumpRequested = true;
-
-        controls.Player.InventoryTogle.performed += InventoryToggle;
-    }
+    private static readonly int FightHash = Animator.StringToHash("Fight");
 
     void Start()
     {
-        if (inventoryMenu != null)
-            inventoryMenu.SetActive(false);
+        instance = this;
+        
+
+        _input.Controls.Player.Move.performed += context => moveInput = context.ReadValue<Vector2>();
+        _input.Controls.Player.Move.canceled += context => moveInput = Vector2.zero;
+
+        _input.Controls.Player.Sprint.performed += context => isSprinting = true;
+        _input.Controls.Player.Sprint.canceled += context => isSprinting = false;
+
+        _input.Controls.Player.Jump.performed += context => jumpRequested = true;
+
+        _input.Controls.Player.InventoryTogle.performed += InventoryToggle;
+
+        _input.Controls.Player.Attack.performed += Attack;
+        
+        inventoryMenu.SetActive(false);
     }
 
-    void OnEnable() => controls.Player.Enable();
-    void OnDisable() => controls.Player.Disable();
+    void OnEnable() =>  _input.Controls.Player.Enable();
+    void OnDisable() =>  _input.Controls.Player.Disable();
 
     void OnDestroy()
     {
-        if (controls == null) return;
+        _input.Controls.Player.InventoryTogle.performed -= InventoryToggle;
+        _input.Controls.Dispose();
+    }
 
-        controls.Player.InventoryTogle.performed -= InventoryToggle;
-        controls.Dispose();
+    private void Attack(InputAction.CallbackContext context)
+    {
+        if (!_isStay && _canFight)
+        {
+            _canFight = false;
+            _unit.Attack();
+            animator.SetTrigger(FightHash);
+            HitColdown().Forget();
+        }
+    }
+
+    private async UniTaskVoid HitColdown()
+    {
+        await UniTask.WaitForSeconds(_coldownFight);
+        _canFight = true;
     }
 
     private void InventoryToggle(InputAction.CallbackContext context)
     {
-        if (inventoryMenu == null) return;
-
         inventoryMenu.SetActive(!inventoryMenu.activeSelf);
+        ChangeLockCamera(inventoryMenu.activeSelf);
+    }
+
+    public void ChangeLockCamera(bool lockCamera)
+    {
+        if (lockCamera)
+        {
+            Cursor.lockState = CursorLockMode.Confined;
+            Cursor.visible = true;
+            _isStay = true;
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            _isStay = false;
+        }
     }
 
     void FixedUpdate()
     {
-        if (inventoryMenu != null && inventoryMenu.activeSelf)
+        if (_isStay)
         {
             StopMovement();
             return;
@@ -136,9 +175,6 @@ public class WindRunnerMovement : MonoBehaviour
         if (moveInput.sqrMagnitude < 0.01f)
             return Vector3.zero;
 
-        if (cameraTransform == null)
-            return new Vector3(moveInput.x, 0f, moveInput.y).normalized;
-
         Vector3 camForward = cameraTransform.forward;
         Vector3 camRight = cameraTransform.right;
 
@@ -152,8 +188,6 @@ public class WindRunnerMovement : MonoBehaviour
 
     void OnDrawGizmosSelected()
     {
-        if (groundCheck == null) return;
-
         Gizmos.color = Color.red;
         Gizmos.DrawRay(groundCheck.position, Vector3.down * maxJumpDistance);
 

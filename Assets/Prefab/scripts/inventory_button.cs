@@ -3,30 +3,27 @@ using UnityEngine.InputSystem;
 
 public class inventory_button : MonoBehaviour
 {
+    [Header("Input")]
+    [SerializeField] private GameInput _gameInput;
+
     [Header("Inventory_panel")]
     [SerializeField] private GameObject _panelInventory;
     private bool _isOpen;
 
     void Start()
     {
-        if (_panelInventory != null)
-        {
-            _isOpen = _panelInventory.activeSelf;
-        }
+        _isOpen = _panelInventory.activeSelf;
+        _gameInput.Controls.Player.InventoryTogle.performed += TogglePanel;
+    }
+
+    void OnDestroy()
+    {
+        _gameInput.Controls.Player.InventoryTogle.performed -= TogglePanel;
     }
 
     public void TogglePanel(InputAction.CallbackContext context)
     {
-        if (!context.performed) return;
-
-        if (_panelInventory != null)
-        {
-            _isOpen = !_isOpen;
-            _panelInventory.SetActive(_isOpen);
-        }
-        else
-        {
-            Debug.LogWarning("Панель не назначена!");
-        }
+        _isOpen = !_isOpen;
+        _panelInventory.SetActive(_isOpen);
     }
 }
