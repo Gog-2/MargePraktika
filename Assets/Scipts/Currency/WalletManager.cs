@@ -4,6 +4,9 @@ using UnityEngine;
 
 public class WalletManager : MonoBehaviour
 {
+    private const int DefaultGold = 500;
+    private const int DefaultDiamond = 10;
+
     private Dictionary<TypeCurrency, CurrencyModel> _currencyHolders;
 
     public void Awake()
@@ -18,12 +21,12 @@ public class WalletManager : MonoBehaviour
         
         _currencyHolders.Add(
             TypeCurrency.Gold, 
-            new CurrencyModel(PlayerPrefs.GetInt("Gold",0))
+            new CurrencyModel(PlayerPrefs.GetInt("Gold",DefaultGold))
             );
         
         _currencyHolders.Add(
             TypeCurrency.Diamond, 
-            new CurrencyModel(PlayerPrefs.GetInt("Diamond",0))
+            new CurrencyModel(PlayerPrefs.GetInt("Diamond",DefaultDiamond))
             );
     }
     
@@ -42,6 +45,11 @@ public class WalletManager : MonoBehaviour
     public bool TrySpendCurrency(TypeCurrency type, int amount)
     {
         return _currencyHolders[type].TrySpend(amount);
+    }
+
+    public int GetCurrencyValue(TypeCurrency type)
+    {
+        return _currencyHolders[type].Value;
     }
 
     private void OnDestroy()
