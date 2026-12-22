@@ -27,7 +27,7 @@ public class WindRunnerMovement : MonoBehaviour
     [SerializeField] private LayerMask groundMask;
 
     [Header("Setting Fight")] 
-    [SerializeField] private float _coldownFight;
+    [SerializeField] private float _coldownFight = 1.9f;
 
     [Header("UI")]
     [SerializeField] private GameObject inventoryMenu;
@@ -77,7 +77,7 @@ public class WindRunnerMovement : MonoBehaviour
 
     private void Attack(InputAction.CallbackContext context)
     {
-        if (!_isStay && _canFight)
+        if (_canFight)
         {
             _canFight = false;
             _unit.Attack();
@@ -89,6 +89,7 @@ public class WindRunnerMovement : MonoBehaviour
     private async UniTaskVoid HitColdown()
     {
         await UniTask.WaitForSeconds(_coldownFight);
+        animator.ResetTrigger(FightHash);
         _canFight = true;
     }
 

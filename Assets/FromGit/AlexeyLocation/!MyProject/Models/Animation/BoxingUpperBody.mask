@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: BoxingUpperBody
+  m_Mask: 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  m_Elements:
+  - m_Path: Root/Spine
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/Neck
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/Neck/Head
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/Neck/Head/Head_end
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/LeftShoulder
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/LeftShoulder/LeftBicep
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/LeftShoulder/LeftBicep/LeftForearm
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/LeftShoulder/LeftBicep/LeftForearm/LeftHand
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/LeftShoulder/LeftBicep/LeftForearm/LeftHand/LeftHand_end
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/RightShoulder
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/RightShoulder/RightBicep
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/RightShoulder/RightBicep/RightForearm
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/RightShoulder/RightBicep/RightForearm/RightHand
+    m_Weight: 1
+  - m_Path: Root/Spine/Spine1/Spine2/RightShoulder/RightBicep/RightForearm/RightHand/RightHand_end
+    m_Weight: 1
